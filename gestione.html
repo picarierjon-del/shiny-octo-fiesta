@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestione Attività – Comerciale e Cortesanetta</title>
+  <!-- Favicon (icona) embedded as data URI -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230ea5e9'/%3E%3Cstop offset='1' stop-color='%2364d38e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 40c8-1 14-7 20-13 6-6 12-12 20-13' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='14' r='4' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root{
+      --bg:#0b1220; /* scuro elegante */
+      --card:#141b2d;
+      --muted:#8aa0b7;
+      --text:#eaf2fb;
+      --accent:#38bdf8; /* azzurro */
+      --accent-2:#34d399; /* verde */
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --ok:#10b981;
+      --shadow: 0 10px 24px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', Arial, 'Apple Color Emoji','Segoe UI Emoji';
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.12), transparent),
+                  radial-gradient(1000px 600px at 110% 10%, rgba(52,211,153,.12), transparent),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 22px; position:sticky; top:0; backdrop-filter: blur(8px);
+      background:linear-gradient(180deg, rgba(11,18,32,.85), rgba(11,18,32,.55));
+      border-bottom:1px solid rgba(255,255,255,.06);
+      z-index:10;
+    }
+    .brand{display:flex; gap:12px; align-items:center}
+    .brand .logo{width:32px; height:32px}
+    .brand h1{font-size:18px; margin:0}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{appearance:none; border:1px solid rgba(255,255,255,.12); background:#0f1626; color:var(--text);
+         padding:10px 14px; border-radius:999px; cursor:pointer; transition:.2s;}
+    .tab.active, .tab:hover{border-color:var(--accent); box-shadow:0 0 0 2px rgba(56,189,248,.25) inset}
+    main{max-width:1100px; margin:24px auto; padding:0 16px 64px}
+    .grid{display:grid; grid-template-columns:1.1fr .9fr; gap:18px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+    .card{background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0));
+          border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); box-shadow:var(--shadow);
+          padding:18px}
+    .card h2{margin:6px 0 14px; font-size:18px}
+    label{display:block; font-size:13px; color:var(--muted); margin:8px 0 6px}
+    input, select, textarea{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+      background:#0f1626; color:var(--text); outline:none; transition:.2s; font-size:14px;
+    }
+    input:focus, select:focus, textarea:focus{border-color:var(--accent)}
+    .row{display:grid; grid-template-columns:repeat(12,1fr); gap:10px}
+    .btn{appearance:none; border:none; padding:12px 14px; border-radius:12px; cursor:pointer; font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent), var(--accent-2)); color:#052231}
+    .btn-ghost{background:transparent; border:1px solid rgba(255,255,255,.14); color:var(--text)}
+    .btn-danger{background:var(--danger); color:white}
+    .mt-1{margin-top:8px}.mt-2{margin-top:16px}.mt-3{margin-top:24px}
+    .flex{display:flex; align-items:center; gap:10px}
+    table{width:100%; border-collapse:collapse; font-size:14px}
+    th, td{padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.06)}
+    th{color:var(--muted); text-align:left; font-weight:600}
+    tr:hover td{background:rgba(255,255,255,.02)}
+    .tag{padding:.25rem .6rem; border-radius:999px; border:1px solid rgba(255,255,255,.18); font-size:12px}
+    .tag.in{border-color:rgba(52,211,153,.45); color:var(--accent-2)}
+    .tag.out{border-color:rgba(239,68,68,.45); color:#fda4af}
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    .kpi .item{background:#0f1626; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px}
+    .kpi .item .label{color:var(--muted); font-size:12px}
+    .kpi .item .value{font-size:20px; font-weight:700; margin-top:6px}
+    .pill{font-size:12px; color:var(--muted)}
+    .hidden{display:none}
+    footer{opacity:.65; font-size:12px; text-align:center; margin-top:24px}
+    .link{color:var(--accent); text-decoration:none}
+
+    /* Filtro periodo riepilogo + IVA */
+    .filter-group{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px}
+    .filter-btn{appearance:none; border:1px solid rgba(255,255,255,.14); background:#0f1626; color:var(--text); padding:8px 12px; border-radius:999px; cursor:pointer}
+    .filter-btn.active{border-color:var(--accent); color:var(--accent)}
+    .diff.pos{color:#34d399}
+    .diff.neg{color:#fca5a5}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="logo" alt="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230ea5e9'/%3E%3Cstop offset='1' stop-color='%2364d38e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 40c8-1 14-7 20-13 6-6 12-12 20-13' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='14' r='4' fill='%23fff'/%3E%3C/svg%3E" />
+      <h1>Comerciale & Cortesanetta</h1>
+      <span class="pill" id="version">v1.2 – solo HTML</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sezioni">
+      <button class="tab active" data-tab="entrate">Entrate</button>
+      <button class="tab" data-tab="uscite">Uscite</button>
+      <button class="tab" data-tab="riepilogo">Riepilogo</button>
+      <button class="tab" data-tab="iva">IVA</button>
+      <button class="tab" data-tab="supersmart">SuperSmart</button>
+      <button class="tab" data-tab="impostazioni">Impostazioni</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Entrate -->
+    <section class="tab-pane" id="pane-entrate">
+      <div class="grid">
+        <div class="card">
+          <h2>Nuova Entrata</h2>
+          <div class="row">
+            <div style="grid-column: span 4;">
+              <label>Data</label>
+              <input type="date" id="in-date" />
+            </div>
+            <div style="grid-column: span 5;">
+              <label>Descrizione</label>
+              <input type="text" id="in-desc" placeholder="Fattura n. 12 / Cliente Rossi"/>
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Importo (imponibile)</label>
+              <input type="number" id="in-amount" step="0.01" min="0" placeholder="0,00" />
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Aliquota IVA</label>
+              <select id="in-iva">
+                <option value="22">22%</option>
+                <option value="10">10%</option>
+                <option value="5">5%</option>
+                <option value="4">4%</option>
+                <option value="0">0%</option>
+              </select>
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Categoria</label>
+              <input id="in-cat" list="cats" placeholder="Vendite, Servizi..." />
+            </div>
+            <div style="grid-column: span 3; display:flex; align-items:end;">
+              <button class="btn btn-primary" id="add-income">Aggiungi Entrata</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Entrate Registrate</h2>
+          <div class="flex mt-1">
+            <input id="filter-income" placeholder="Filtra per testo/categoria" />
+            <button class="btn btn-ghost" id="export-income">Esporta CSV</button>
+          </div>
+          <table class="mt-2" id="tbl-income">
+            <thead><tr><th>Data</th><th>Descrizione</th><th>Categoria</th><th>Imponibile</th><th>IVA</th><th>Totale</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Uscite -->
+    <section class="tab-pane hidden" id="pane-uscite">
+      <div class="grid">
+        <div class="card">
+          <h2>Nuova Uscita</h2>
+          <div class="row">
+            <div style="grid-column: span 4;">
+              <label>Data</label>
+              <input type="date" id="out-date" />
+            </div>
+            <div style="grid-column: span 5;">
+              <label>Descrizione</label>
+              <input type="text" id="out-desc" placeholder="Acquisto materiali / Fattura"/>
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Importo (imponibile)</label>
+              <input type="number" id="out-amount" step="0.01" min="0" placeholder="0,00" />
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Aliquota IVA</label>
+              <select id="out-iva">
+                <option value="22">22%</option>
+                <option value="10">10%</option>
+                <option value="5">5%</option>
+                <option value="4">4%</option>
+                <option value="0">0%</option>
+              </select>
+            </div>
+            <div style="grid-column: span 3;">
+              <label>Categoria</label>
+              <input id="out-cat" list="cats" placeholder="Acquisti, Spese..." />
+            </div>
+            <div style="grid-column: span 3; display:flex; align-items:end;">
+              <button class="btn btn-primary" id="add-expense">Aggiungi Uscita</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Uscite Registrate</h2>
+          <div class="flex mt-1">
+            <input id="filter-expense" placeholder="Filtra per testo/categoria" />
+            <button class="btn btn-ghost" id="export-expense">Esporta CSV</button>
+          </div>
+          <table class="mt-2" id="tbl-expense">
+            <thead><tr><th>Data</th><th>Descrizione</th><th>Categoria</th><th>Imponibile</th><th>IVA</th><th>Totale</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Riepilogo -->
+    <section class="tab-pane hidden" id="pane-riepilogo">
+      <div class="card">
+        <h2>Riepilogo Finanziario</h2>
+        <div class="filter-group" id="summary-filter">
+          <button class="filter-btn active" data-period="all">Tutto</button>
+          <button class="filter-btn" data-period="week">Settimana</button>
+          <button class="filter-btn" data-period="month">Mese</button>
+          <button class="filter-btn" data-period="year">Anno</button>
+        </div>
+        <div class="kpi" id="kpi-container">
+          <div class="item"><div class="label">Totale Entrate (imponibile)</div><div class="value" id="sum-in">€ 0,00</div></div>
+          <div class="item"><div class="label">Totale Uscite (imponibile)</div><div class="value" id="sum-out">€ 0,00</div></div>
+          <div class="item"><div class="label">Saldo (imponibile)</div><div class="value" id="sum-balance">€ 0,00</div></div>
+          <div class="item"><div class="label">Margine %</div><div class="value" id="margin">0%</div></div>
+        </div>
+        <div class="kpi mt-2">
+          <div class="item"><div class="label">IVA a Debito (vendite)</div><div class="value" id="iva-debito">€ 0,00</div></div>
+          <div class="item"><div class="label">IVA a Credito (acquisti)</div><div class="value" id="iva-credito">€ 0,00</div></div>
+          <div class="item"><div class="label">IVA da Versare</div><div class="value" id="iva-netta">€ 0,00</div></div>
+          <div class="item"><div class="label">Totale Incassato (lordo)</div><div class="value" id="sum-in-gross">€ 0,00</div></div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <h2>Esporta/Importa Dati</h2>
+        <div class="flex">
+          <button class="btn btn-ghost" id="export-json">Esporta JSON</button>
+          <button class="btn btn-ghost" id="export-csv">Esporta Tutto (CSV)</button>
+          <label class="btn btn-ghost" for="import-file">Importa JSON<input id="import-file" type="file" accept="application/json" style="display:none"></label>
+          <button class="btn btn-danger" id="clear-all">Svuota Tutto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IVA -->
+    <section class="tab-pane hidden" id="pane-iva">
+      <div class="grid">
+        <div class="card">
+          <h2>Dettaglio IVA</h2>
+          <div class="filter-group" id="iva-filter">
+            <button class="filter-btn active" data-period="all">Tutto</button>
+            <button class="filter-btn" data-period="week">Settimana</button>
+            <button class="filter-btn" data-period="month">Mese</button>
+            <button class="filter-btn" data-period="year">Anno</button>
+          </div>
+          <div class="kpi">
+            <div class="item"><div class="label">IVA a Debito</div><div class="value" id="iva-debito-filter">€ 0,00</div></div>
+            <div class="item"><div class="label">IVA a Credito</div><div class="value" id="iva-credito-filter">€ 0,00</div></div>
+            <div class="item"><div class="label">Differenza (debito - credito)</div><div class="value diff" id="iva-diff-filter">€ 0,00</div></div>
+          </div>
+          <table id="tbl-iva" class="mt-1">
+            <thead><tr><th>Tipo</th><th>Data</th><th>Descrizione</th><th>Aliquota</th><th>Imponibile</th><th>IVA</th><th>Totale</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Riepilogo per Aliquota</h2>
+          <table id="tbl-aliquote" class="mt-1">
+            <thead><tr><th>Aliquota</th><th>Base Imponibile</th><th>IVA</th><th>Tipo</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SuperSmart -->
+    <section class="tab-pane hidden" id="pane-supersmart">
+      <div class="card">
+        <h2>SuperSmart – Insight Veloci</h2>
+        <ul>
+          <li id="ss-best-cat">Categoria più redditizia: –</li>
+          <li id="ss-big-expense">Spesa più elevata: –</li>
+          <li id="ss-runway">Runway (mesi coperti al ritmo attuale): –</li>
+          <li id="ss-tip">Suggerimento: –</li>
+        </ul>
+        <p class="pill">Nota: gli insight sono stime automatiche sui dati registrati.</p>
+      </div>
+    </section>
+
+    <!-- Impostazioni -->
+    <section class="tab-pane hidden" id="pane-impostazioni">
+      <div class="card">
+        <h2>Impostazioni</h2>
+        <div class="row">
+          <div style="grid-column: span 6;">
+            <label>Nome Attività</label>
+            <input id="biz-name" placeholder="Comerciale & Cortesanetta" />
+          </div>
+          <div style="grid-column: span 3;">
+            <label>Valuta</label>
+            <input id="currency" value="EUR" />
+          </div>
+          <div style="grid-column: span 3;">
+            <label>Separatore Decimali</label>
+            <select id="dec-sep"><option value=",">Virgola ,</option><option value=".">Punto .</option></select>
+          </div>
+          <div style="grid-column: span 6;">
+            <label>Icona (emoji/2-3 caratteri)</label>
+            <input id="icon-text" maxlength="3" placeholder="💼" />
+          </div>
+          <div style="grid-column: span 6; display:flex; align-items:end; gap:8px">
+            <button class="btn btn-primary" id="save-settings">Salva Impostazioni</button>
+            <button class="btn btn-ghost" id="gen-template">Prepara file registro (CSV)</button>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <h2>Informazioni</h2>
+        <p>Questa è una piccola applicazione <strong>100% HTML</strong> (con CSS e JS incorporati) che salva i dati nel <em>browser (localStorage)</em>. Nessun server richiesto. Puoi salvarla come file <code>.html</code> e aprirla quando vuoi, anche offline.</p>
+      </div>
+    </section>
+
+    <datalist id="cats">
+      <option value="Vendite"></option>
+      <option value="Servizi"></option>
+      <option value="Acquisti"></option>
+      <option value="Spese"></option>
+      <option value="Marketing"></option>
+      <option value="Affitto"></option>
+    </datalist>
+
+    <footer>© <span id="year"></span> <span id="biz-display">Comerciale & Cortesanetta</span> · Tutti i diritti riservati</footer>
+  </main>
+
+  <script>
+    // ===================== UTIL =====================
+    const $$ = (sel, root=document) => root.querySelector(sel);
+    const $$$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+
+    const store = {
+      read(){
+        try{ return JSON.parse(localStorage.getItem('cc-finance')||'{}'); }catch{ return {}; }
+      },
+      write(data){ localStorage.setItem('cc-finance', JSON.stringify(data)); }
+    };
+
+    const state = Object.assign({
+      bizName: 'Comerciale & Cortesanetta',
+      currency: 'EUR',
+      decSep: ',',
+      income: [],
+      expense: []
+    }, store.read());
+
+    function toMoney(n){
+      if(isNaN(n)||!isFinite(n)) n = 0;
+      const opts = { style:'currency', currency: state.currency||'EUR' };
+      return new Intl.NumberFormat('it-IT', opts).format(n);
+    }
+
+    function parseNumber(val){
+      if(typeof val !== 'string') return Number(val)||0;
+      // allow comma or dot
+      val = val.replace(/\./g,'').replace(',', '.');
+      return Number(val)||0;
+    }
+
+    function today(){
+      const d = new Date();
+      return d.toISOString().slice(0,10);
+    }
+
+    function save(){ store.write(state); renderAll(currentPeriod); }
+
+    function addRow(type, obj){
+      const arr = type==='in'? state.income : state.expense;
+      arr.push(obj); save();
+    }
+
+    function removeRow(type, idx){
+      const arr = type==='in'? state.income : state.expense;
+      arr.splice(idx,1); save();
+    }
+
+    function euro(n){ return toMoney(n); }
+
+    // ========= FILTRO PERIODO =========
+    let currentPeriod = 'all'; // riepilogo
+    let ivaPeriod = 'all';     // filtro per scheda IVA
+
+    function startOf(period){
+      const now = new Date();
+      if(period==='week'){
+        const d = new Date(now);
+        // settimana che inizia il LUNEDÌ
+        const day = (d.getDay()+6)%7; // 0=lunedì
+        d.setHours(0,0,0,0);
+        d.setDate(d.getDate()-day);
+        return d;
+      }
+      if(period==='month') return new Date(now.getFullYear(), now.getMonth(), 1);
+      if(period==='year') return new Date(now.getFullYear(), 0, 1);
+      return null; // all
+    }
+
+    function filterByPeriod(list, period){
+      const s = startOf(period);
+      if(!s) return list;
+      return list.filter(x=> new Date(x.date) >= s);
+    }
+
+    function compute(period='all'){
+      const inc = filterByPeriod(state.income, period);
+      const exp = filterByPeriod(state.expense, period);
+      const sumInBase = inc.reduce((s,x)=> s+Number(x.amount||0),0);
+      const sumOutBase = exp.reduce((s,x)=> s+Number(x.amount||0),0);
+      const ivaDebito = inc.reduce((s,x)=> s + Number(x.amount||0) * (Number(x.iva||0)/100), 0);
+      const ivaCredito = exp.reduce((s,x)=> s + Number(x.amount||0) * (Number(x.iva||0)/100), 0);
+      const sumInGross = sumInBase + ivaDebito;
+      const ivaNetta = Math.max(ivaDebito - ivaCredito, 0);
+      const balance = sumInBase - sumOutBase;
+      const margin = sumInBase ? (balance / sumInBase) * 100 : 0;
+      return {sumInBase, sumOutBase, balance, margin, ivaDebito, ivaCredito, ivaNetta, sumInGross, inc, exp};
+    }
+
+    function renderTables(){
+      const tIn = $$('#tbl-income tbody');
+      const tOut = $$('#tbl-expense tbody');
+      if(!tIn || !tOut) return; // nel caso la sezione non sia nel DOM
+      tIn.innerHTML = '';
+      tOut.innerHTML = '';
+      const fIn = ($$('#filter-income')?.value||'').toLowerCase();
+      const fOut = ($$('#filter-expense')?.value||'').toLowerCase();
+
+      state.income.forEach((x,i)=>{
+        const match = (x.desc + ' ' + (x.cat||'')).toLowerCase().includes(fIn);
+        if(!match) return;
+        const iva = x.amount * (x.iva/100);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${x.date}</td><td>${x.desc}</td><td>${x.cat||''}</td><td>${euro(x.amount)}</td><td>${euro(iva)}</td><td>${euro(x.amount+iva)}</td><td><button class="btn btn-ghost" data-del="in:${i}">Elimina</button></td>`;
+        tIn.appendChild(tr);
+      });
+
+      state.expense.forEach((x,i)=>{
+        const match = (x.desc + ' ' + (x.cat||'')).toLowerCase().includes(fOut);
+        if(!match) return;
+        const iva = x.amount * (x.iva/100);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${x.date}</td><td>${x.desc}</td><td>${x.cat||''}</td><td>${euro(x.amount)}</td><td>${euro(iva)}</td><td>${euro(x.amount+iva)}</td><td><button class="btn btn-ghost" data-del="out:${i}">Elimina</button></td>`;
+        tOut.appendChild(tr);
+      });
+    }
+
+    function renderSummary(period=currentPeriod){
+      const c = compute(period);
+      $$('#sum-in').textContent = euro(c.sumInBase);
+      $$('#sum-out').textContent = euro(c.sumOutBase);
+      $$('#sum-balance').textContent = euro(c.balance);
+      $$('#margin').textContent = (c.margin||0).toFixed(1) + '%';
+      $$('#iva-debito').textContent = euro(c.ivaDebito);
+      $$('#iva-credito').textContent = euro(c.ivaCredito);
+      $$('#iva-netta').textContent = euro(c.ivaNetta);
+      $$('#sum-in-gross').textContent = euro(c.sumInGross);
+    }
+
+    function renderIVA(period=ivaPeriod){
+      const c = compute(period);
+      // KPI riepilogo IVA con differenza con segno
+      const diff = c.ivaDebito - c.ivaCredito;
+      const diffEl = $$('#iva-diff-filter');
+      const signClass = diff >= 0 ? 'pos' : 'neg';
+      if(diffEl){
+        diffEl.textContent = euro(diff);
+        diffEl.classList.remove('pos','neg');
+        diffEl.classList.add(signClass);
+        diffEl.title = diff >= 0 ? 'Da versare' : 'A credito';
+      }
+      $$('#iva-debito-filter') && ($$('#iva-debito-filter').textContent = euro(c.ivaDebito));
+      $$('#iva-credito-filter') && ($$('#iva-credito-filter').textContent = euro(c.ivaCredito));
+
+      // Tabella dettagli (filtrata per periodo selezionato in IVA)
+      const t = $$('#tbl-iva tbody');
+      if(t){
+        t.innerHTML = '';
+        const add = (type, x)=>{
+          const iva = x.amount*(x.iva/100);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td><span class="tag ${type==='in'?'in':'out'}">${type==='in'?'Entrata':'Uscita'}</span></td><td>${x.date}</td><td>${x.desc}</td><td>${x.iva}%</td><td>${euro(x.amount)}</td><td>${euro(iva)}</td><td>${euro(x.amount+iva)}</td>`;
+          t.appendChild(tr);
+        };
+        c.inc.forEach(x=>add('in',x));
+        c.exp.forEach(x=>add('out',x));
+      }
+
+      // Riepilogo per aliquota (sempre relativo al periodo IVA)
+      const ta = $$('#tbl-aliquote tbody');
+      if(ta){
+        ta.innerHTML = '';
+        const map = {};
+        function acc(type, list){
+          list.forEach(x=>{
+            const k = `${x.iva}-${type}`;
+            if(!map[k]) map[k] = {aliq:x.iva, type, base:0, iva:0};
+            map[k].base += x.amount;
+            map[k].iva += x.amount*(x.iva/100);
+          });
+        }
+        acc('Debito', c.inc);
+        acc('Credito', c.exp);
+        Object.values(map).sort((a,b)=>a.aliq-b.aliq).forEach(r=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${r.aliq}%</td><td>${euro(r.base)}</td><td>${euro(r.iva)}</td><td>${r.type}</td>`;
+          ta.appendChild(tr);
+        });
+      }
+    }
+
+    function renderSuperSmart(){
+      const c = compute();
+      // Categoria più redditizia (per imponibile)
+      const catMap = {};
+      state.income.forEach(x=>{ catMap[x.cat||'Altro'] = (catMap[x.cat||'Altro']||0) + x.amount; });
+      const bestCat = Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0];
+      if($$('#ss-best-cat')) $$('#ss-best-cat').textContent = 'Categoria più redditizia: ' + (bestCat? `${bestCat[0]} (${euro(bestCat[1])})` : '–');
+
+      // Spesa più elevata
+      const topExp = state.expense.slice().sort((a,b)=>b.amount-a.amount)[0];
+      if($$('#ss-big-expense')) $$('#ss-big-expense').textContent = 'Spesa più elevata: ' + (topExp? `${topExp.desc} (${euro(topExp.amount)})` : '–');
+
+      // Runway
+      const byMonth = {};
+      state.expense.forEach(x=>{
+        const m = (x.date||'').slice(0,7);
+        byMonth[m] = (byMonth[m]||0) + x.amount;
+      });
+      const months = Object.values(byMonth);
+      const avgOut = months.length ? months.reduce((a,b)=>a+b,0)/months.length : 0;
+      const runway = avgOut ? (c.balance / avgOut) : 0;
+      if($$('#ss-runway')) $$('#ss-runway').textContent = 'Runway (mesi): ' + (runway>0? runway.toFixed(1) : '–');
+
+      // Tip
+      let tip = 'Registra con costanza le operazioni per insight più accurati.';
+      if(c.ivaCredito > c.ivaDebito) tip = 'Hai più IVA a credito che a debito: verifica il riporto o richiesta rimborso.';
+      else if(c.ivaNetta > 0 && c.ivaNetta > (c.sumInBase*0.1)) tip = 'IVA da versare rilevante: valuta un accantonamento dedicato.';
+      if($$('#ss-tip')) $$('#ss-tip').textContent = 'Suggerimento: ' + tip;
+    }
+
+    function renderSettings(){
+      if(!$$('#biz-name')) return;
+      $$('#biz-name').value = state.bizName||'';
+      $$('#currency').value = state.currency||'EUR';
+      $$('#dec-sep').value = state.decSep||',';
+      $$('#biz-display').textContent = state.bizName||'Attività';
+      document.title = `Gestione Attività – ${state.bizName}`;
+    }
+
+    function renderAll(period=currentPeriod){
+      renderTables();
+      renderSummary(period);
+      renderIVA(ivaPeriod);
+      renderSuperSmart();
+      renderSettings();
+    }
+
+    // ===================== EVENTS =====================
+    function initTabs(){
+      const panes = {
+        entrate: $$('#pane-entrate'),
+        uscite: $$('#pane-uscite'),
+        riepilogo: $$('#pane-riepilogo'),
+        iva: $$('#pane-iva'),
+        supersmart: $$('#pane-supersmart'),
+        impostazioni: $$('#pane-impostazioni')
+      };
+      $$$('.tab').forEach(b=>{
+        b.addEventListener('click',()=>{
+          $$$('.tab').forEach(x=>x.classList.remove('active'));
+          b.classList.add('active');
+          Object.values(panes).forEach(p=>p?.classList.add('hidden'));
+          panes[b.dataset.tab]?.classList.remove('hidden');
+          window.scrollTo({top:0, behavior:'smooth'});
+        });
+      });
+    }
+
+    function initForms(){
+      if($$('#in-date')) $$('#in-date').value = today();
+      if($$('#out-date')) $$('#out-date').value = today();
+
+      $$('#add-income')?.addEventListener('click',()=>{
+        const obj = {
+          date: $$('#in-date').value || today(),
+          desc: ($$('#in-desc').value||'').trim(),
+          amount: parseNumber($$('#in-amount').value),
+          iva: Number($$('#in-iva').value||0),
+          cat: ($$('#in-cat').value||'').trim()
+        };
+        if(!obj.desc || obj.amount<=0){ alert('Inserisci descrizione e importo valido.'); return; }
+        addRow('in', obj);
+        $$('#in-desc').value=''; $$('#in-amount').value='';
+      });
+
+      $$('#add-expense')?.addEventListener('click',()=>{
+        const obj = {
+          date: $$('#out-date').value || today(),
+          desc: ($$('#out-desc').value||'').trim(),
+          amount: parseNumber($$('#out-amount').value),
+          iva: Number($$('#out-iva').value||0),
+          cat: ($$('#out-cat').value||'').trim()
+        };
+        if(!obj.desc || obj.amount<=0){ alert('Inserisci descrizione e importo valido.'); return; }
+        addRow('out', obj);
+        $$('#out-desc').value=''; $$('#out-amount').value='';
+      });
+
+      $$('#filter-income')?.addEventListener('input', renderTables);
+      $$('#filter-expense')?.addEventListener('input', renderTables);
+
+      document.body.addEventListener('click', (e)=>{
+        const del = e.target.closest('[data-del]');
+        if(del){
+          const [type, idx] = del.getAttribute('data-del').split(':');
+          if(confirm('Confermi eliminazione?')) removeRow(type, Number(idx));
+        }
+      });
+
+      $$('#save-settings')?.addEventListener('click', ()=>{
+        state.bizName = ($$('#biz-name').value||'').trim() || 'Attività';
+        state.currency = ($$('#currency').value||'EUR').trim().toUpperCase();
+        state.decSep = $$('#dec-sep').value||',';
+        save();
+        alert('Impostazioni salvate.');
+      });
+
+      $$('#gen-template')?.addEventListener('click', ()=>{
+        const csv = 'Tipo,Data,Descrizione,Categoria,Imponibile,Aliquota IVA%\n' +
+          'Entrata,2025-01-01,Fattura esempio,Vendite,1000,22\n' +
+          'Uscita,2025-01-03,Acquisto materiali,Acquisti,300,22\n';
+        downloadFile(csv, 'registro_template.csv', 'text/csv');
+      });
+
+      // Export/Import
+      $$('#export-json')?.addEventListener('click', ()=>{
+        downloadFile(JSON.stringify(state,null,2), 'dati_attivita.json', 'application/json');
+      });
+
+      function toCSVRows(list, type){
+        return list.map(x=> [type, x.date, escapeCSV(x.desc), escapeCSV(x.cat||''), x.amount, x.iva].join(','));
+      }
+
+      $$('#export-csv')?.addEventListener('click', ()=>{
+        const head = 'Tipo,Data,Descrizione,Categoria,Imponibile,Aliquota IVA%';
+        const rows = [head]
+          .concat(toCSVRows(state.income,'Entrata'))
+          .concat(toCSVRows(state.expense,'Uscita'))
+          .join('\n');
+        downloadFile(rows, 'registro_completo.csv', 'text/csv');
+      });
+
+      $$('#export-income')?.addEventListener('click', ()=>{
+        const head = 'Data,Descrizione,Categoria,Imponibile,Aliquota IVA%';
+        const rows = [head].concat(state.income.map(x=> [x.date, escapeCSV(x.desc), escapeCSV(x.cat||''), x.amount, x.iva].join(','))).join('\n');
+        downloadFile(rows, 'entrate.csv', 'text/csv');
+      });
+
+      $$('#export-expense')?.addEventListener('click', ()=>{
+        const head = 'Data,Descrizione,Categoria,Imponibile,Aliquota IVA%';
+        const rows = [head].concat(state.expense.map(x=> [x.date, escapeCSV(x.desc), escapeCSV(x.cat||''), x.amount, x.iva].join(','))).join('\n');
+        downloadFile(rows, 'uscite.csv', 'text/csv');
+      });
+
+      $$('#import-file')?.addEventListener('change', (e)=>{
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev)=>{
+          try{
+            const data = JSON.parse(ev.target.result);
+            if(data && typeof data === 'object'){
+              state.bizName = data.bizName || state.bizName;
+              state.currency = data.currency || state.currency;
+              state.decSep = data.decSep || state.decSep;
+              state.income = Array.isArray(data.income)? data.income: state.income;
+              state.expense = Array.isArray(data.expense)? data.expense: state.expense;
+              save();
+              alert('Dati importati.');
+            } else { alert('Formato non valido.'); }
+          }catch(err){ alert('Errore importazione: ' + err.message); }
+        };
+        reader.readAsText(file);
+      });
+
+      $$('#clear-all')?.addEventListener('click', ()=>{
+        if(confirm('Sicuro di voler svuotare tutti i dati?')){
+          state.income = []; state.expense = []; save();
+        }
+      });
+    }
+
+    // Filtro: bottoni riepilogo
+    function initSummaryFilter(){
+      const wrap = $$('#summary-filter');
+      if(!wrap) return;
+      $$$('.filter-btn', wrap).forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          $$$('.filter-btn', wrap).forEach(x=>x.classList.remove('active'));
+          btn.classList.add('active');
+          currentPeriod = btn.dataset.period || 'all';
+          renderSummary(currentPeriod);
+        });
+      });
+    }
+
+    // Filtro: bottoni IVA
+    function initIVAFilter(){
+      const wrap = $$('#iva-filter');
+      if(!wrap) return;
+      $$$('.filter-btn', wrap).forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          $$$('.filter-btn', wrap).forEach(x=>x.classList.remove('active'));
+          btn.classList.add('active');
+          ivaPeriod = btn.dataset.period || 'all';
+          renderIVA(ivaPeriod);
+        });
+      });
+    }
+
+    function escapeCSV(s){ return '"' + String(s).replace(/"/g,'""') + '"'; }
+
+    function downloadFile(content, filename, mime){
+      const blob = new Blob([content], {type: mime});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename; a.click();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 5000);
+    }
+
+    // ===================== BOOT =====================
+    window.addEventListener('DOMContentLoaded', ()=>{
+      $$('#year').textContent = new Date().getFullYear();
+      // init
+      (function initTabs(){
+        const panes = {
+          entrate: $$('#pane-entrate'),
+          uscite: $$('#pane-uscite'),
+          riepilogo: $$('#pane-riepilogo'),
+          iva: $$('#pane-iva'),
+          supersmart: $$('#pane-supersmart'),
+          impostazioni: $$('#pane-impostazioni')
+        };
+        $$$('.tab').forEach(b=>{
+          b.addEventListener('click',()=>{
+            $$$('.tab').forEach(x=>x.classList.remove('active'));
+            b.classList.add('active');
+            Object.values(panes).forEach(p=>p?.classList.add('hidden'));
+            panes[b.dataset.tab]?.classList.remove('hidden');
+            window.scrollTo({top:0, behavior:'smooth'});
+          });
+        });
+      })();
+
+      initForms();
+      initSummaryFilter();
+      initIVAFilter();
+      renderAll(currentPeriod);
+    });
+  </script>
+</body>
+</html>
